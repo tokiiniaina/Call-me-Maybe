@@ -1,0 +1,22 @@
+[
+  {"prompt": "What is -5 plus 12?"},
+  {"prompt": "Calculate the sum of -10 and -20."},
+  {"prompt": "Add -3.5 and 2.25."},
+  {"prompt": "What is -100.75 plus 50.25?"},
+  {"prompt": "Calculate 0 plus -42."},
+  {"prompt": "What is the sum of -0.001 and 0.001?"},
+  {"prompt": "Add 1000000 and -999999."},
+  {"prompt": "What is the square root of 0?"},
+  {"prompt": "Calculate the square root of 2.25."},
+  {"prompt": "What is the square root of 0.04?"},
+  {"prompt": "Find the square root of -9."},
+  {"prompt": "Greet Jean-Pierre."},
+  {"prompt": "Greet a person named O'Connor."},
+  {"prompt": "Reverse the string 'Hello World!'"},
+  {"prompt": "Reverse the string '12345-67890'"},
+  {"prompt": "Reverse the string 'A b C ! ?'"},
+  {"prompt": "Replace every digit in 'Room 42, floor 3' with X."},
+  {"prompt": "Replace all uppercase vowels in 'HELLO WORLD' with *."},
+  {"prompt": "Replace the word 'cat' with 'dog' in 'cat cat cat'."},
+  {"prompt": "Replace all numbers in 'Version 2.5 released in 2026' with NUM."}
+]

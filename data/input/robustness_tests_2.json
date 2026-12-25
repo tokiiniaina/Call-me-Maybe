@@ -1,0 +1,12 @@
+[
+  {"prompt": "Add minus five and twelve."},
+  {"prompt": "Calculate the sum of one hundred and twenty-five and seventy-five."},
+  {"prompt": "Add 1.5e-4 and -2.0e3."},
+  {"prompt": "What is -999999999 plus 1000000000?"},
+  {"prompt": "Greet Zoë."},
+  {"prompt": "Greet François d’Arc."},
+  {"prompt": "Reverse the string \"She said, 'hello!'\"."},
+  {"prompt": "Reverse the empty string ''."},
+  {"prompt": "Replace every dot in 'file.txt' with an underscore."},
+  {"prompt": "Replace all digits in 'Room 42, floor 3' with the word NUMBER."}
+]
