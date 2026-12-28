@@ -1,8 +1,8 @@
 """Build the text sent to the model."""
 
-import json
 from pathlib import Path
 
+from .json_io import load_json
 from .models import Function
 
 
@@ -13,8 +13,7 @@ INSTRUCTIONS_FILE = Path(__file__).with_name(
 
 def load_instructions() -> str:
     """Load and format the prompt instructions."""
-    with INSTRUCTIONS_FILE.open(encoding="utf-8") as file:
-        data = json.load(file)
+    data = load_json(str(INSTRUCTIONS_FILE))
 
     sections = []
 
@@ -26,9 +25,6 @@ def load_instructions() -> str:
         sections.append(f"{title}:\n{content}")
 
     return "\n\n".join(sections)
-
-
-INSTRUCTIONS = load_instructions()
 
 
 def describe(function: Function) -> str:
@@ -45,7 +41,7 @@ def build_prompt(request: str, functions: list[Function]) -> str:
     listing = "\n".join(describe(function) for function in functions)
 
     return (
-        f"<|im_start|>system\n{INSTRUCTIONS}\n\n"
+        f"<|im_start|>system\n{load_instructions()}\n\n"
         f"Functions:\n{listing}<|im_end|>\n"
         f"<|im_start|>user\n{request}<|im_end|>\n"
         "<|im_start|>assistant\n<think>\n\n</think>\n\n"

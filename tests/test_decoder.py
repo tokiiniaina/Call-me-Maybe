@@ -21,7 +21,7 @@ def make_decoder(folder: Path, sdk: object, limit: int = 200) -> Decoder:
 
 
 def test_full_call(tmp_path: Path) -> None:
-    sdk = FakeSDK(answers=[b'fn_add_all"', 'é \\"x\\""'.encode(), b"true}"],
+    sdk = FakeSDK(answers=[b'fn_add_', 'é \\"x\\""'.encode(), b"true}"],
                   vocab="")
     decoder = make_decoder(tmp_path, sdk)
     call = decoder.decode("p", parse_functions(FUNCTIONS))
@@ -39,7 +39,8 @@ def test_no_parameters(tmp_path: Path) -> None:
 def test_value_cut_at_limit(tmp_path: Path) -> None:
     sdk = FakeSDK(answers=[b"abc"], vocab="")
     decoder = make_decoder(tmp_path, sdk, limit=2)
-    assert decoder.generate("x", value_constraint("string")) == "ab"
+    with pytest.raises(ValueError, match="too long"):
+        decoder.generate("x", value_constraint("string"))
 
 
 def test_unfinished_value_fails(tmp_path: Path) -> None:
@@ -67,7 +68,7 @@ class RandomSDK(BaseModel):
 
 @pytest.mark.parametrize("seed", range(30))
 def test_always_valid_with_random_model(tmp_path: Path, seed: int) -> None:
-    decoder = make_decoder(tmp_path, RandomSDK(seed=seed), limit=30)
+    decoder = make_decoder(tmp_path, RandomSDK(seed=seed), limit=2000)
     call = decoder.decode("p", parse_functions(FUNCTIONS))
     data = json.loads(json.dumps(call.model_dump(), allow_nan=False))
     types = {"fn_add": [float, int], "fn_add_all": [str, bool]}

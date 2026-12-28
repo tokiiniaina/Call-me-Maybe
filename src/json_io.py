@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+MAX_SIZE = 10 * 1024 * 1024
+
 
 def load_json(path: str) -> Any:
     """Return the content of a JSON file.
@@ -11,6 +13,11 @@ def load_json(path: str) -> Any:
     Raises:
         ValueError: If the file cannot be read or is not valid JSON.
     """
+    file_path = Path(path)
+    if file_path.exists() and not file_path.is_file():
+        raise ValueError(f"cannot read '{path}': not a regular file")
+    if file_path.is_file() and file_path.stat().st_size > MAX_SIZE:
+        raise ValueError(f"cannot read '{path}': file is too big")
     try:
         with open(path, encoding="utf-8") as file:
             return json.load(file)
@@ -33,3 +40,19 @@ def save_json(path: str, data: Any) -> None:
             file.write(text + "\n")
     except (OSError, UnicodeError) as error:
         raise ValueError(f"cannot write '{path}': {error}") from error
+
+
+def check_output(path: str, inputs: list[str]) -> None:
+    """Refuse an output that cannot or must not be written.
+
+    Raises:
+        ValueError: If it is not a regular file or is an input file.
+    """
+    output = Path(path)
+    if not output.exists():
+        return
+    if not output.is_file():
+        raise ValueError(f"cannot write '{path}': not a regular file")
+    for name in inputs:
+        if Path(name).exists() and output.samefile(name):
+            raise ValueError(f"output '{path}' would overwrite an input")

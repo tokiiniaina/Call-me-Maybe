@@ -23,6 +23,7 @@ class Decoder(BaseModel):
     llm: LLM
     vocab: Vocabulary
     max_tokens: int = 200
+    max_input: int = 4000
 
     def generate(self, text: str, constraint: Constraint) -> str:
         """Generate one value following the constraint.
@@ -35,8 +36,9 @@ class Decoder(BaseModel):
             ValueError: If no valid value can be produced.
         """
         ids = self.llm.encode(text)
+        if len(ids) > self.max_input:
+            raise ValueError(f"the prompt is too long ({len(ids)} tokens)")
         value = b""
-        complete: bytes | None = None
         for _ in range(self.max_tokens):
             forced = constraint.forced(value)
             if forced is not None:
@@ -48,10 +50,6 @@ class Decoder(BaseModel):
             if done:
                 return value.decode()
             ids.append(token)
-            if constraint.is_complete(value):
-                complete = value
-        if complete is not None:
-            return complete.decode()
         raise ValueError("the value is too long")
 
     def decode(self, request: str, functions: list[Function]) -> FunctionCall:

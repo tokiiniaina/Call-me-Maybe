@@ -11,7 +11,7 @@ from tests.fake import FUNCTIONS
 
 def test_valid_inputs() -> None:
     assert len(parse_functions(FUNCTIONS)) == 2
-    assert parse_prompts([{"prompt": ""}])[0].prompt == ""
+    assert parse_prompts([{"prompt": "a"}])[0].prompt == "a"
 
 
 @pytest.mark.parametrize("data", [
@@ -26,6 +26,12 @@ def test_bad_functions(data: Any) -> None:
 
 @pytest.mark.parametrize("data", [{}, [{}], [{"prompt": 3}], ["hi"]])
 def test_bad_prompts(data: Any) -> None:
+    with pytest.raises(ValueError):
+        parse_prompts(data)
+
+
+@pytest.mark.parametrize("data", [[], [{"prompt": ""}]])
+def test_empty_prompts_are_rejected(data: Any) -> None:
     with pytest.raises(ValueError):
         parse_prompts(data)
 
