@@ -150,7 +150,7 @@
         "name": "fn_substitute_string_with_regex",
         "parameters": {
             "source_string": "Version 2.5 released in 2026",
-            "regex": "\\d+",
+            "regex": "([0-9]+)",
             "replacement": "NUM"
         }
     }

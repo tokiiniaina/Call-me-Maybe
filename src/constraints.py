@@ -9,17 +9,12 @@ from pydantic import BaseModel
 
 from .models import ParamType, Value
 
-# JSON integer syntax.
 INTEGER = rb"-?(0|[1-9][0-9]*)"
-
-# Complete JSON number syntax, including scientific notation.
 NUMBER = (
     rb"-?(?:0|[1-9][0-9]*)"
     rb"(?:\.[0-9]+)?"
     rb"(?:[eE][+-]?[0-9]+)?"
 )
-
-# Valid prefixes of a JSON number.
 NUMBER_START = (
     rb"-?(?:"
     rb"(?:0|[1-9][0-9]*)"
@@ -29,8 +24,7 @@ NUMBER_START = (
     rb"(?:0|[1-9][0-9]*)\.[0-9]*"
     rb")?"
 )
-# No \uXXXX escapes: the model can write any character directly.
-CHARS = rb'([^"\\\x00-\x1f]|\\["\\/bfnrt])*'
+CHARS = rb'([^"\\\x00-\x1f]|\\["\\/fnrt])*'
 ESCAPE_START = rb"\\?"
 SURROGATE = rb"\xed[\xa0-\xbf]"
 
@@ -58,6 +52,10 @@ class Constraint(BaseModel):
     def is_complete(self, value: bytes) -> bool:
         """Tell if the bytes are a whole valid value."""
         raise NotImplementedError
+
+    def forced(self, value: bytes) -> bytes | None:
+        """Return a value if generation can be skipped, else None."""
+        return None
 
     def feed(self, value: bytes, token: bytes) -> tuple[bytes, bool] | None:
         """Add a token to the value being generated.
@@ -91,6 +89,14 @@ class ChoiceConstraint(Constraint):
         """Tell if the bytes are exactly one choice."""
         return value in self.choices
 
+    def forced(self, value: bytes) -> bytes | None:
+        """Return the only choice that starts with value, if there is one."""
+        matching = [
+            choice for choice in self.choices
+            if choice.startswith(value)
+        ]
+        return matching[0] if len(matching) == 1 else None
+
 
 class NumberConstraint(Constraint):
     """The value is a JSON number, or only an integer."""
@@ -99,6 +105,7 @@ class NumberConstraint(Constraint):
 
     def is_partial(self, value: bytes) -> bool:
         """Tell if the bytes can become a number."""
+        value = value.removeprefix(b" ")
         if self.integer:
             pattern = rb"-?|" + INTEGER
         else:
@@ -108,6 +115,7 @@ class NumberConstraint(Constraint):
 
     def is_complete(self, value: bytes) -> bool:
         """Tell if the bytes form a valid, representable number."""
+        value = value.removeprefix(b" ")
         if self.integer:
             return re.fullmatch(INTEGER, value) is not None
 

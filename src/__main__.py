@@ -2,6 +2,7 @@
 
 import argparse
 import sys
+import time
 
 from .decoder import Decoder
 from .json_io import load_json, save_json
@@ -47,9 +48,19 @@ def run(args: argparse.Namespace) -> int:
     """
     functions = parse_functions(load_json(args.functions_definition))
     prompts = parse_prompts(load_json(args.input))
+
+    start = time.perf_counter()
     llm = LLM.load()
+    print(f"Model loading: {time.perf_counter() - start:.2f}s")
+
+    start = time.perf_counter()
     vocab = Vocabulary.from_file(llm.vocab_path())
+    print(f"Vocabulary loading: {time.perf_counter() - start:.2f}s")
+
+    start = time.perf_counter()
     results = process(Decoder(llm=llm, vocab=vocab), prompts, functions)
+    print(f"Generation: {time.perf_counter() - start:.2f}s")
+
     save_json(args.output, results)
     print(f"Saved {len(results)} result(s) to {args.output}")
     return 0 if len(results) == len(prompts) else 1

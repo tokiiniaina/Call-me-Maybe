@@ -38,6 +38,9 @@ class Decoder(BaseModel):
         value = b""
         complete: bytes | None = None
         for _ in range(self.max_tokens):
+            forced = constraint.forced(value)
+            if forced is not None:
+                return forced.decode()
             token, (value, done) = select_token(
                 self.llm.logits(ids),
                 lambda i: constraint.feed(value, self.vocab.get(i)),
@@ -63,7 +66,6 @@ class Decoder(BaseModel):
         for key, param in function.parameters.items():
             quote = '"' if param.type == "string" else ""
             separator = ", " if parameters else ""
-            # For numbers, the model writes the space itself (" -").
             number = param.type in ("number", "integer")
             space = "" if number else " "
             text += f"{separator}{json.dumps(key)}:{space}{quote}"

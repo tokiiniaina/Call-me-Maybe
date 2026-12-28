@@ -1,0 +1,7 @@
+{"sections": [{"title": "RULES", "rules": [
+  "Choose the function that matches the request.",
+  "Copy argument values exactly from the request.",
+  "A regex argument is regular-expression syntax, not an English description.",
+  "A replacement argument is plain text; copy it exactly, adding nothing.",
+  "In JSON, double every backslash; write \\\\d+."]},
+  {"title": "REPLACEMENT RULES", "rules": []}]}

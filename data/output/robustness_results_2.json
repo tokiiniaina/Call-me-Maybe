@@ -3,7 +3,7 @@
         "prompt": "Add minus five and twelve.",
         "name": "fn_add_numbers",
         "parameters": {
-            "a": -5.0,
+            "a": 5.0,
             "b": 12.0
         }
     },
@@ -56,7 +56,7 @@
         "prompt": "Reverse the empty string ''.",
         "name": "fn_reverse_string",
         "parameters": {
-            "s": "''"
+            "s": ""
         }
     },
     {

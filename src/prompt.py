@@ -1,64 +1,34 @@
-
 """Build the text sent to the model."""
+
+import json
+from pathlib import Path
 
 from .models import Function
 
-INSTRUCTIONS = """
-You translate the user's request into exactly one function call.
 
-GENERAL RULES:
-- Choose the function that best matches the user's intent.
-- Extract every argument from the user's request.
-- Preserve strings exactly, including accents, spaces, punctuation,
-  capitalization, and empty strings.
-- Never invent, paraphrase, or translate argument values.
-- Return the actual value requested, not a description of that value.
+INSTRUCTIONS_FILE = Path(__file__).with_name(
+    "prompt_instructions.json"
+)
 
-NUMBER RULES:
-- Read numbers carefully, including negative signs and decimal points.
-- Scientific notation must be interpreted correctly.
-- In scientific notation, e or E means "times ten to the power of".
-- Preserve the complete exponent, including its sign and all digits.
-- Examples:
-  1.5e-4 = 0.00015
-  -2.0e3 = -2000
-  3E+5 = 300000
-  -4.25E-2 = -0.0425
-- Never drop or alter digits from a number.
 
-REGULAR EXPRESSION RULES:
-- When a request asks for a regex, provide a valid regular expression
-  pattern, not an English description.
-- Convert the requested matching behavior into regex syntax.
-- Escape special regex characters when they must be matched literally.
-- Examples:
-  "every dot" or "literal dot" -> \\\\.
-  "all digits" or "every digit" -> \\\\d+
-  "one or more digits" -> \\\\d+
-  "the word cat" -> cat
-  "uppercase vowels" -> [AEIOU]
-- Remember that a dot (.) normally matches any character.
-  To match an actual dot, use \\\\.
-- Remember that \\\\d matches a digit.
-  Do not use words such as "digits" or "numbers" as regex patterns.
+def load_instructions() -> str:
+    """Load and format the prompt instructions."""
+    with INSTRUCTIONS_FILE.open(encoding="utf-8") as file:
+        data = json.load(file)
 
-REPLACEMENT RULES:
-- The replacement argument is the exact replacement text requested.
-- Copy symbols and punctuation literally.
-- Never convert a symbol into its English name.
-- Examples:
-  "replace with an underscore" -> _
-  "replace with an asterisk" -> *
-  "replace with the word NUMBER" -> NUMBER
-  "replace with X" -> X
-- Do not confuse the regex pattern with the replacement text.
-- Do not add regex syntax to the replacement unless explicitly requested.
+    sections = []
 
-OUTPUT RULES:
-- Generate only the function call data required by the schema.
-- Use the exact function name and parameter names provided.
-- Do not add explanations or extra fields.
-"""
+    for section in data["sections"]:
+        title = section["title"]
+        rules = section["rules"]
+
+        content = "\n".join(f"- {rule}" for rule in rules)
+        sections.append(f"{title}:\n{content}")
+
+    return "\n\n".join(sections)
+
+
+INSTRUCTIONS = load_instructions()
 
 
 def describe(function: Function) -> str:
@@ -71,11 +41,9 @@ def describe(function: Function) -> str:
 
 
 def build_prompt(request: str, functions: list[Function]) -> str:
-    """Build a chat prompt in the Qwen format.
-
-    The empty think block tells Qwen3 to answer directly.
-    """
+    """Build a chat prompt in the Qwen format."""
     listing = "\n".join(describe(function) for function in functions)
+
     return (
         f"<|im_start|>system\n{INSTRUCTIONS}\n\n"
         f"Functions:\n{listing}<|im_end|>\n"

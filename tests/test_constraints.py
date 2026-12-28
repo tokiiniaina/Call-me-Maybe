@@ -19,11 +19,16 @@ def test_finished(kind: ParamType, token: bytes, value: bytes) -> None:
     assert value_constraint(kind).feed(b"", token) == (value, True)
 
 
+@pytest.mark.parametrize("kind", ["number", "integer"])
+def test_number_with_one_leading_space(kind: ParamType) -> None:
+    assert value_constraint(kind).feed(b"", b" 42}") == (b" 42", True)
+
+
 @pytest.mark.parametrize("kind, token", [
     ("number", b"a"), ("number", b"01"), ("number", b"1.}"),
-    ("number", b"}"), ("number", b" 1"), ("integer", b"1.5"),
+    ("number", b"}"), ("number", b"  1"), ("integer", b"1.5"),
     ("boolean", b"True"), ("string", b"\n"), ("string", b"\\x"),
-    ("string", b"\\u00e9"), ("string", b"\xed\xa0"),
+    ("string", b"\\b"), ("string", b"\\u00e9"), ("string", b"\xed\xa0"),
     ("string", b"\xff"), ("string", b"\xc3\""), ("string", b""),
 ])
 def test_forbidden(kind: ParamType, token: bytes) -> None:

@@ -112,7 +112,7 @@ def test_overflow_is_rejected() -> None:
         parse_value("number", "1e999")
 
 
-def test_number_constraint_rejects_float_overflow():
+def test_number_constraint_rejects_float_overflow() -> None:
     constraint = NumberConstraint(
         integer=False,
         terminators=b",}",
@@ -122,7 +122,7 @@ def test_number_constraint_rejects_float_overflow():
     assert not constraint.is_complete(b"31e+1556545369807148123788017")
 
 
-def test_number_constraint_accepts_large_number_with_negative_exponent():
+def test_large_number_with_negative_exponent_is_valid() -> None:
     constraint = NumberConstraint(
         integer=False,
         terminators=b",}",
@@ -133,7 +133,7 @@ def test_number_constraint_accepts_large_number_with_negative_exponent():
     )
 
 
-def test_integer_constraint_accepts_large_integer():
+def test_integer_constraint_accepts_large_integer() -> None:
     constraint = NumberConstraint(
         integer=True,
         terminators=b",}",
